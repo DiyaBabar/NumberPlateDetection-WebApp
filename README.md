@@ -126,3 +126,16 @@ The database table is created automatically when the application starts.
 **Diya Babar**
 
 GitHub: https://github.com/DiyaBabar
+
+
+## Application Screenshots
+
+### 1. Homepage
+![Homepage](homepage.png)
+
+### 2. Number Plate Detection Result
+![Detection Result](detection-result.png)
+![Detection Result](detection-result2.png)
+
+### 3. Detection History
+![Detection History](detection-history.png)
