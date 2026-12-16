@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #0759c7;
+            text-decoration: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #0759c7;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        img {
+            width: 100px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .failed {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="/" class="back">← Back to Home</a>
+
+        <h1>Number Plate Detection History</h1>
+
+        {% if records %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Uploaded Image</th>
+                    <th>Recognized Number</th>
+                    <th>Status</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record["id"] }}</td>
+
+                    <td>
+                        <a href="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
+                           target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
+                                 alt="Uploaded vehicle">
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ record["recognized_text"] or "Not recognized" }}
+                    </td>
+
+                    <td>
+                        {% if record["status"] == "Success" %}
+                            <span class="success">Success</span>
+                        {% else %}
+                            <span class="failed">Not recognized</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ record["detected_at"] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No detection history available.</h3>
+            <p>Upload a vehicle image to get started.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+</body>
+</html>
