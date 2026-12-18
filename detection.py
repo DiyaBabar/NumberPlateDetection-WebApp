@@ -4,16 +4,35 @@ import numpy as np
 import easyocr
 import os
 
-print("Loading EasyOCR...")
-reader = easyocr.Reader(["en"], gpu=False)
-print("EasyOCR ready!")
+# EasyOCR will load only when required
+reader = None
+
+
+def get_reader():
+    global reader
+
+    if reader is None:
+        print("Loading EasyOCR model...")
+
+        reader = easyocr.Reader(
+            ["en"],
+            gpu=False,
+            verbose=False
+        )
+
+        print("EasyOCR loaded successfully!")
+
+    return reader
 
 
 def preprocess(image):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
     enlarged = cv2.resize(
-        gray, None, fx=2, fy=2,
+        gray,
+        None,
+        fx=2,
+        fy=2,
         interpolation=cv2.INTER_CUBIC
     )
 
@@ -29,8 +48,12 @@ def recognize_text(image):
     best_text = ""
     best_confidence = 0.0
 
+    # Load OCR only when recognition is needed
+    ocr_reader = get_reader()
+
     for version in preprocess(image):
-        results = reader.readtext(
+
+        results = ocr_reader.readtext(
             version,
             detail=1,
             paragraph=False,
@@ -49,7 +72,9 @@ def recognize_text(image):
             for item in results
         )
 
-        confidence = sum(item[2] for item in results) / len(results)
+        confidence = sum(
+            item[2] for item in results
+        ) / len(results)
 
         if text and confidence > best_confidence:
             best_text = text
@@ -69,21 +94,38 @@ def detect_number_plate(image_path, output_path):
 
     height, width = image.shape[:2]
 
-    # Resize large images
+    # Resize large images to reduce processing memory
     if width > 1200:
+
         scale = 1200 / width
+
         image = cv2.resize(
             image,
-            (int(width * scale), int(height * scale))
+            (int(width * scale), int(height * scale)),
+            interpolation=cv2.INTER_AREA
         )
 
     display_image = image.copy()
 
     print("Finding possible number plates...")
 
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    filtered = cv2.bilateralFilter(gray, 9, 75, 75)
-    edges = cv2.Canny(filtered, 50, 180)
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
+
+    filtered = cv2.bilateralFilter(
+        gray,
+        9,
+        75,
+        75
+    )
+
+    edges = cv2.Canny(
+        filtered,
+        50,
+        180
+    )
 
     contours, _ = cv2.findContours(
         edges,
@@ -131,6 +173,7 @@ def detect_number_plate(image_path, output_path):
 
         x1 = max(0, x - px)
         y1 = max(0, y - py)
+
         x2 = min(image.shape[1], x + w + px)
         y2 = min(image.shape[0], y + h + py)
 
@@ -141,9 +184,13 @@ def detect_number_plate(image_path, output_path):
 
         text, confidence = recognize_text(crop)
 
-        print("Recognized:", text, "Confidence:", confidence)
+        print(
+            "Recognized:", text,
+            "Confidence:", confidence
+        )
 
         if text and confidence > best_confidence:
+
             best_text = text
             best_confidence = confidence
             best_box = (x, y, w, h)
@@ -162,6 +209,7 @@ def detect_number_plate(image_path, output_path):
         )
 
     if best_text:
+
         cv2.putText(
             display_image,
             best_text,
@@ -172,13 +220,24 @@ def detect_number_plate(image_path, output_path):
             2
         )
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    output_directory = os.path.dirname(output_path)
+
+    if output_directory:
+        os.makedirs(
+            output_directory,
+            exist_ok=True
+        )
 
     if not cv2.imwrite(output_path, display_image):
         return "", False, "Unable to save processed image."
 
     if best_crop is not None:
-        crop_path = os.path.splitext(output_path)[0] + "_crop.jpg"
+
+        crop_path = (
+            os.path.splitext(output_path)[0]
+            + "_crop.jpg"
+        )
+
         cv2.imwrite(crop_path, best_crop)
 
     print("Processing completed.")
@@ -186,4 +245,8 @@ def detect_number_plate(image_path, output_path):
     if best_text and best_confidence >= 0.20:
         return best_text, True, None
 
-    return "", True, "Plate detected, but characters could not be recognized."
+    return (
+        "",
+        True,
+        "Plate detected, but characters could not be recognized."
+    )
