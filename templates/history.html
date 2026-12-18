@@ -1,142 +1,138 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Detection History</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #222;
-        }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #0759c7;
-            text-decoration: none;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        th {
-            background: #0759c7;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background: #f2f2f2;
-        }
-
-        img {
-            width: 100px;
-            height: 65px;
-            object-fit: contain;
-        }
-
-        .success {
-            color: green;
-            font-weight: bold;
-        }
-
-        .failed {
-            color: #c0392b;
-            font-weight: bold;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 25px;
-        }
-    </style>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-    <div class="container">
 
-        <a href="/" class="back">← Back to Home</a>
+    <nav class="navbar">
+        <a href="/" class="brand">🚘 Plate<span>Detect</span></a>
 
-        <h1>Number Plate Detection History</h1>
+        <a href="/" class="nav-link">
+            ← Back to Home
+        </a>
+    </nav>
 
-        {% if records %}
+    <main class="page-wrapper">
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Uploaded Image</th>
-                    <th>Recognized Number</th>
-                    <th>Status</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
+        <section class="history-heading">
 
-            <tbody>
-                {% for record in records %}
-                <tr>
-                    <td>{{ record["id"] }}</td>
+            <span class="hero-tag">DATABASE RECORDS</span>
 
-                    <td>
-                        <a href="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
-                           target="_blank">
-                            <img src="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
-                                 alt="Uploaded vehicle">
-                        </a>
-                    </td>
+            <h1>Detection History</h1>
 
-                    <td>
-                        {{ record["recognized_text"] or "Not recognized" }}
-                    </td>
+            <p>
+                View previously uploaded vehicle images
+                and their number plate recognition results.
+            </p>
 
-                    <td>
-                        {% if record["status"] == "Success" %}
-                            <span class="success">Success</span>
-                        {% else %}
-                            <span class="failed">Not recognized</span>
-                        {% endif %}
-                    </td>
+        </section>
 
-                    <td>{{ record["detected_at"] }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <section class="card">
 
-        {% else %}
+            {% if records %}
 
-        <div class="empty">
-            <h3>No detection history available.</h3>
-            <p>Upload a vehicle image to get started.</p>
-        </div>
+                <div class="table-wrapper">
 
-        {% endif %}
+                    <table>
 
-    </div>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Uploaded Image</th>
+                                <th>Recognized Number</th>
+                                <th>Status</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in records %}
+
+                            <tr>
+
+                                <td>{{ record["id"] }}</td>
+
+                                <td>
+                                    <a href="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
+                                       target="_blank">
+
+                                        <img
+                                            src="{{ url_for('static', filename='uploads/' + record['image_name']) }}"
+                                            alt="Uploaded vehicle">
+
+                                    </a>
+                                </td>
+
+                                <td>
+                                    {{ record["recognized_text"] or "Not recognized" }}
+                                </td>
+
+                                <td>
+
+                                    {% if record["status"] == "Success" %}
+
+                                        <span class="success">
+                                            Success
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="failed">
+                                            Not recognized
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>{{ record["detected_at"] }}</td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+
+                    <h2>📂 No Detection History</h2>
+
+                    <p>
+                        No records are available yet.
+                        Upload a vehicle image to get started.
+                    </p>
+
+                    <a href="/" class="nav-link">
+                        Go to Detection Page →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        Vehicle Number Plate Detection System | Detection Records
+    </footer>
+
 </body>
 </html>

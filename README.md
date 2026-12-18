@@ -139,3 +139,9 @@ GitHub: https://github.com/DiyaBabar
 
 ### 3. Detection History
 ![Detection History](detection-history.png)
+
+# Step 1: Activate environment
+.\venv\Scripts\Activate.ps1
+
+# Step 2: Run project
+python app.py

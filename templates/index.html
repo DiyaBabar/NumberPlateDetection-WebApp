@@ -1,137 +1,246 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Number Plate Detection</title>
+
+    <title>Vehicle Number Plate Detection</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-<div class="container">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="brand">🚘 Plate<span>Detect</span></a>
 
-    <h1>Vehicle Number Plate Detection</h1>
-    <a href="{{ url_for('history') }}">View Detection History</a>
+        <a href="{{ url_for('history') }}" class="nav-link">
+            📋 Detection History
+        </a>
+    </nav>
 
-    <p class="subtitle">
-        Upload a vehicle image to detect its number plate and recognize characters.
-    </p>
+    <main class="page-wrapper">
 
-    <form method="POST"
-          action="/"
-          enctype="multipart/form-data"
-          id="uploadForm">
+        <!-- Heading -->
+        <section class="hero">
+            <span class="hero-tag">AI-POWERED IMAGE PROCESSING</span>
 
-        <div class="upload-area">
-            <label for="fileInput">Choose Vehicle Image</label>
+            <h1>Vehicle Number Plate Detection</h1>
 
-            <input
-                type="file"
-                id="fileInput"
-                name="file"
-                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                required
-            >
-
-            <p class="file-info">
-                Supported formats: JPG, JPEG and PNG.
-                Maximum file size: 10 MB.
+            <p>
+                Upload a vehicle image and let our intelligent detection
+                system identify the number plate and recognize its characters.
             </p>
-        </div>
+        </section>
 
-        <div id="previewContainer" class="image-box hidden">
-            <h3>Selected Image</h3>
-            <img id="previewImage" alt="Selected vehicle preview">
-            <p id="fileName"></p>
-        </div>
+        <!-- Upload card -->
+        <section class="card">
 
-        <button type="submit" id="detectButton">
-            Detect Image
-        </button>
+            <h2 class="section-heading">Upload Vehicle Image</h2>
 
-    </form>
+            <p class="section-description">
+                Select an image to start the number plate recognition process.
+            </p>
 
-    {% if error %}
-        <div class="message error">
-            {{ error }}
-        </div>
-    {% endif %}
+            <form method="POST"
+                  action="/"
+                  enctype="multipart/form-data"
+                  id="uploadForm">
 
-    {% if result %}
-        <div class="result">
-            <h2>Detection Result</h2>
-            <p class="recognized-text">{{ result }}</p>
-        </div>
-    {% endif %}
+                <div class="upload-area">
 
-    {% if original_image %}
-        <div class="image-box">
-            <h3>Uploaded Original Image</h3>
-            <img src="{{ original_image }}" alt="Original vehicle image">
-        </div>
-    {% endif %}
+                    <div class="upload-icon">📤</div>
 
-    {% if processed_image %}
-        <div class="image-box">
-            <h3>Processed Image</h3>
-            <img src="{{ processed_image }}" alt="Processed number plate image">
-        </div>
-    {% endif %}
+                    <label for="fileInput">
+                        Choose Your Vehicle Image
+                    </label>
 
-</div>
+                    <input
+                        type="file"
+                        id="fileInput"
+                        name="file"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        required
+                    >
 
-<script>
-    const fileInput = document.getElementById("fileInput");
-    const previewContainer = document.getElementById("previewContainer");
-    const previewImage = document.getElementById("previewImage");
-    const fileName = document.getElementById("fileName");
-    const uploadForm = document.getElementById("uploadForm");
-    const detectButton = document.getElementById("detectButton");
+                    <p class="file-info">
+                        Supported formats: JPG, JPEG and PNG.
+                        Maximum file size: 10 MB.
+                    </p>
 
-    fileInput.addEventListener("change", function () {
-        const file = this.files[0];
+                </div>
 
-        if (!file) {
-            previewContainer.classList.add("hidden");
-            previewImage.removeAttribute("src");
-            return;
-        }
+                <!-- Image preview -->
+                <div id="previewContainer" class="image-box hidden">
 
-        const allowedTypes = ["image/jpeg", "image/png"];
+                    <h3>Selected Image Preview</h3>
 
-        if (!allowedTypes.includes(file.type)) {
-            alert("Please select a JPG, JPEG or PNG image.");
-            this.value = "";
-            previewContainer.classList.add("hidden");
-            return;
-        }
+                    <img id="previewImage"
+                         alt="Selected vehicle preview">
 
-        if (file.size > 10 * 1024 * 1024) {
-            alert("Image size must be less than 10 MB.");
-            this.value = "";
-            previewContainer.classList.add("hidden");
-            return;
-        }
+                    <p id="fileName"></p>
 
-        const reader = new FileReader();
+                </div>
 
-        reader.onload = function (event) {
-            previewImage.src = event.target.result;
-            fileName.textContent = file.name;
-            previewContainer.classList.remove("hidden");
-        };
+                <button type="submit" id="detectButton">
+                    🔍 Detect Number Plate
+                </button>
 
-        reader.readAsDataURL(file);
-    });
+            </form>
 
-    uploadForm.addEventListener("submit", function () {
-    detectButton.disabled = true;
-    detectButton.textContent = "Processing Image...";
-});
-</script>
+            <!-- Error -->
+            {% if error %}
+                <div class="message error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <!-- Detection result -->
+            {% if result %}
+                <div class="result">
+
+                    <h2>✅ Detection Result</h2>
+
+                    <p class="result-label">
+                        Recognized Vehicle Number
+                    </p>
+
+                    <p class="recognized-text">
+                        {{ result }}
+                    </p>
+
+                </div>
+            {% endif %}
+
+            <!-- Original image -->
+            {% if original_image %}
+                <div class="image-box">
+
+                    <h3>📷 Uploaded Original Image</h3>
+
+                    <img src="{{ original_image }}"
+                         alt="Original vehicle image">
+
+                </div>
+            {% endif %}
+
+            <!-- Processed image -->
+            {% if processed_image %}
+                <div class="image-box">
+
+                    <h3>🎯 Processed Detection Image</h3>
+
+                    <img src="{{ processed_image }}"
+                         alt="Processed number plate image">
+
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- Features -->
+        <section class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">🚗</div>
+                <h3>Vehicle Detection</h3>
+                <p>
+                    Identifies potential number plate regions
+                    from uploaded vehicle images.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔤</div>
+                <h3>Character Recognition</h3>
+                <p>
+                    Uses EasyOCR to recognize alphanumeric
+                    characters from detected plates.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🗂️</div>
+                <h3>Detection History</h3>
+                <p>
+                    Stores previous detection records
+                    using an SQLite database.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        Vehicle Number Plate Detection System | Python • Flask • OpenCV • EasyOCR
+    </footer>
+
+
+    <script>
+
+        const fileInput = document.getElementById("fileInput");
+        const previewContainer = document.getElementById("previewContainer");
+        const previewImage = document.getElementById("previewImage");
+        const fileName = document.getElementById("fileName");
+        const uploadForm = document.getElementById("uploadForm");
+        const detectButton = document.getElementById("detectButton");
+
+        fileInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) {
+                previewContainer.classList.add("hidden");
+                previewImage.removeAttribute("src");
+                return;
+            }
+
+            const allowedTypes = ["image/jpeg", "image/png"];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert("Please select a JPG, JPEG or PNG image.");
+                this.value = "";
+                previewContainer.classList.add("hidden");
+                previewImage.removeAttribute("src");
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert("Image size must be less than 10 MB.");
+                this.value = "";
+                previewContainer.classList.add("hidden");
+                previewImage.removeAttribute("src");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                previewImage.src = event.target.result;
+                fileName.textContent = file.name;
+                previewContainer.classList.remove("hidden");
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+        uploadForm.addEventListener("submit", function () {
+
+            if (!fileInput.files.length) {
+                return;
+            }
+
+            detectButton.disabled = true;
+            detectButton.textContent = "⏳ Processing Image...";
+
+        });
+
+    </script>
 
 </body>
 </html>
